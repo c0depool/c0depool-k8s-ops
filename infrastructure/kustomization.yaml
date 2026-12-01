@@ -4,7 +4,7 @@ resources:
   - sources
   - wireguard
   - gateways
-  - databases
+  # - databases
   # - intel-device-plugins
   - reflector
   - authentik
