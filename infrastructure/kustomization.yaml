@@ -7,5 +7,5 @@ resources:
   # - databases
   # - intel-device-plugins
   - reflector
-  - authentik
+  # - authentik
   - valkey
