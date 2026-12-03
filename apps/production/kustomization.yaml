@@ -7,7 +7,7 @@ resources:
   # - ../base/nextcloud
   # - ../base/c0depool-blog
   # - ../base/zurg
-  # - ../base/immich
+  - ../base/immich
   # - ../base/arr-stack
   - misc-manifests
 patchesStrategicMerge:
@@ -17,5 +17,5 @@ patchesStrategicMerge:
   # - nextcloud-values.yaml
   # - c0depool-blog-values.yaml
   # - zurg-values.yaml
-  # - immich-values.yaml
+  - immich-values.yaml
   # - arr-stack-values.yaml
