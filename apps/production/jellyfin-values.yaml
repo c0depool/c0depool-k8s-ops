@@ -21,15 +21,11 @@ spec:
               JELLYFIN_CACHE_DIR: /config/cache
             resources:
               requests:
-                # Hardware acceleration using an Intel iGPU w/ QuickSync and
-                # using intel-gpu-plugin (https://github.com/intel/intel-device-plugins-for-kubernetes)
-                # gpu.intel.com/i915: 1
                 cpu: 400m
                 memory: 1Gi
               limits:
-                # Hardware acceleration using an Intel iGPU w/ QuickSync and
-                # using intel-gpu-plugin (https://github.com/intel/intel-device-plugins-for-kubernetes)
-                # gpu.intel.com/i915: 1
+                # Assign AMD GPU for transcoding
+                devic.es/dri: 1
                 memory: 4Gi
     service:
       main:
@@ -76,13 +72,13 @@ spec:
                 type: PathPrefix
                 value: /
     defaultPodOptions:
-      # nodeSelector:
-      #   intel.feature.node.kubernetes.io/gpu: "true"
+      nodeSelector:
+        gpu: "true"
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
         supplementalGroups:
-          # - 44
-          # - 105
+          - 44
+          - 105
           - 568
