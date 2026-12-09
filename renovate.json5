@@ -60,7 +60,10 @@
         '/infrastructure/.+\\.ya?ml$/',
       ],
       matchStrings: [
-        'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+: (&\\S+\\s)?(?<currentValue>\\S+)',
+        // Only match `tag:`/`version:` keys. The previous pattern matched any
+        // `key: value` line, so `image: repo:tag` captured the whole image
+        // string as currentValue, which is not a valid version.
+        'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n\\s*(?:tag|version):\\s*"?(?<currentValue>[^"\\s]+)"?',
         'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)',
       ],
       datasourceTemplate: '{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}',
