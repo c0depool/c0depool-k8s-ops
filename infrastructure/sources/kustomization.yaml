@@ -16,4 +16,3 @@ resources:
   - emberstack.yaml
   - mariadb-operator.yaml
   - valkey.yaml
-  - generic-device-plugin
