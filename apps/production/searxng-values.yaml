@@ -1,0 +1,127 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: searxng
+  namespace: searxng
+spec:
+  chart:
+    spec:
+      chart: app-template    
+      version: "5.4.0"
+  values:
+    controllers:
+      searxng:
+        strategy: RollingUpdate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/searxng/searxng
+              tag: 2026.12.18-f1f69fe65
+            env:
+              SEARXNG_BASE_URL: "https://search.internal.${PUBLIC_DOMAIN}"
+              SEARXNG_CONTACT_URL: "mailto:admin@${PUBLIC_DOMAIN}"
+              SEARXNG_SECRET: "${SEARXNG_SECRET}"
+              SEARXNG_VALKEY_URL: "valkey://:${REDIS_AUTH}@${REDIS_SERVICE}:6379/0"
+              GRANIAN_WORKERS: "2"
+              GRANIAN_BLOCKING_THREADS: "4"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 512Mi
+
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 977
+        runAsGroup: 977
+        fsGroup: 977
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
+    service:
+      app:
+        controller: searxng
+        ports:
+          http:
+            port: 8080
+
+    route:
+      main:
+        enabled: true
+        kind: HTTPRoute
+        parentRefs:
+          - name: c0depool-gateway-internal
+            namespace: gateways
+            sectionName: https
+        hostnames:
+          - search.internal.${PUBLIC_DOMAIN}
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: http
+            matches:
+            - path:
+                type: PathPrefix
+                value: /
+
+    configMaps:
+      config:
+        data:
+          settings.yml: |
+            use_default_settings: true
+            general:
+              instance_name: "SearXNG"
+            search:
+              safe_search: 0
+              autocomplete: "duckduckgo"
+              formats:
+                - html
+                - json
+            server:
+              limiter: true
+              image_proxy: true
+            engines:
+              - name: ahmia
+                engine: ahmia
+                inactive: true
+              - name: torch
+                engine: torch
+                inactive: true
+          limiter.toml: |
+            [botdetection.ip_limit]
+            link_token = false
+
+            [botdetection.ip_lists]
+            pass_ip = [
+              "10.0.0.0/8",
+              "172.16.0.0/12",
+              "192.168.0.0/16",
+            ]
+
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        globalMounts:
+          - path: /etc/searxng/settings.yml
+            subPath: settings.yml
+            readOnly: true
+          - path: /etc/searxng/limiter.toml
+            subPath: limiter.toml
+            readOnly: true
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /var/cache/searxng

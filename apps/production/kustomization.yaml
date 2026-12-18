@@ -9,6 +9,7 @@ resources:
   # - ../base/zurg
   - ../base/immich
   - ../base/arr-stack
+  - ../base/searxng
   - misc-manifests
 patchesStrategicMerge:
   - jellyfin-values.yaml
@@ -19,3 +20,4 @@ patchesStrategicMerge:
   # - zurg-values.yaml
   - immich-values.yaml
   - arr-stack-values.yaml
+  - searxng-values.yaml
